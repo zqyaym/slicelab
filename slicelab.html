@@ -5,7 +5,7 @@
 <header><div><b class=logo>◈ SLICE LAB　/　01</b><h1>顺旋与逆旋，哪一球先落地？</h1></div><div class=row><select id=hand><option>右手持拍</option><option>左手持拍</option></select><label><input type=checkbox id=third>普通轻吊</label><button id=movie class=hot>▷ 90 秒导览</button></div></header>
 <nav id=modes><button>相同出球</button><button>相同过网高度</button><button>相同落点</button></nav>
 <section id=deck>
-<div class=row id=views><button>3D 球场全景</button><button>自旋特写</button><button>羽毛受力</button><button>第一人称劈击</button><button id=full>⛶</button></div>
+<div class=row id=views><button>3D 球场全景</button><button>第一人称劈击</button><button>自旋特写</button><button>羽毛受力</button><button id=full>⛶</button></div>
 <div id=caption></div><div class=row id=camBar><small>机位：</small><button class=on>侧视</button><button>击球后方</button><button>接球方</button><button>俯视</button><button>跟随球体</button></div><div id=stageWrap><canvas id=stage3d hidden></canvas><canvas id=stage></canvas></div>
 <div class=bar><button id=play class=hot>暂停</button><button id=reset>↺</button><span id=clock></span><input id=seek aria-label=时间轴 type=range min=0 max=1000 value=0><select id=rate><option>.02×</option><option>.05×</option><option selected>.10×</option><option>.20×</option><option>.50×</option><option>1×</option></select></div>
 <div class=row id=keys></div><div id=hint></div><div id=cards></div></section>
@@ -121,7 +121,7 @@ function closeup(){
 for(let i=0;i<2;i++){
 let x=W*(.25+i*.5),y=H*.44,c=colors[i],f=spin(i,t),r=min(W*.18,H*.24)
 txt(label(i),x,25,c,15)
-if(view==1){model(i,x,y,r);
+if(view==2){model(i,x,y,r);
 let m=1+0.11*(f/130)**2
 g.save();g.translate(x,y-.55*r*sin(pitch));g.scale(1,max(.08,cos(pitch)));g.beginPath();g.arc(0,0,r*m,0,2*PI);g.strokeStyle=c+'66';g.setLineDash([3,5]);g.stroke();g.restore();txt((f>0?'+':'')+fmt(f)+' 转/s',x,H-32,c,16);txt(Math.abs(f)<3?'接近停转':f<0?'逆自然方向':'顺自然方向',x,H-10)}
 else{
@@ -135,7 +135,7 @@ arrow(x-r*.27,y-r*.84,x+r*.3,y-r*.84+s*.29*r,c)
 txt('局部相对气流',x,H*.76,c);txt(i?'法向分量增大':'法向分量减小',x,H*.85,'#ffdc8e',14)
 }
 }
-if(view==2){
+if(view==3){
 txt('灰色来流　彩色运动与相对流　黄色法向力',W*.5,H-10,'#aac5cf',11)
 }
 }
@@ -520,14 +520,14 @@ line([[X(max(0,t)),10],[X(max(0,t)),139]],'#93e8ce',1)
 for(let b of balls){let pt=q=>[X(q.time),Y([q.b*3.6,q.f,q.y][j])],c=colors[b.i];line(b.arr.map(pt),c,2,false,b.i==2?[4,3]:[]);dot(...pt(at(b)),4,c)}
 c.onpointerdown=e=>jump((e.offsetX-35)/(c.clientWidth-49)*T)
 }
-let captions=['3D 球场全景 · 虚线为预测，实线为已飞路径，支持 360° 拖动、滚轮缩放与机位切换','从尾部观察 · 拖动换视角，彩羽慢放 16 倍，虚环示意离心扩张','局部叶片示意 · 固定形状，忽略遮挡与尾流','第一人称击球视角 · 高球垂直下落受击，对比正劈与反劈的拍球相对运动'],story=['同样初速和角度，观察两球落点','追踪彩羽，留意蓝球何时停止逆旋','叶片倾斜让两种转向的局部来流不同','网顶留出同样的 15 cm，比较落点','落点相同，比较所需初速和到网时间','换到接球一侧，观察谁先到达']
+let captions=['3D 球场全景 · 虚线为预测，实线为已飞路径，支持 360° 拖动、滚轮缩放与机位切换','第一人称击球视角 · 高球垂直下落受击，对比正劈与反劈的拍球相对运动','从尾部观察 · 拖动换视角，彩羽慢放 16 倍，虚环示意离心扩张','局部叶片示意 · 固定形状，忽略遮挡与尾流'],story=['同样初速和角度，观察两球落点','追踪彩羽，留意蓝球何时停止逆旋','叶片倾斜让两种转向的局部来流不同','网顶留出同样的 15 cm，比较落点','落点相同，比较所需初速和到网时间','换到接球一侧，观察谁先到达']
 function draw(){
 active('views',view);let c=el('stage');init(c,max(240,min(425,c.clientWidth*.42)))
-el('stage3d').hidden=view!=0&&view!=3
+el('stage3d').hidden=view!=0&&view!=1
 el('camBar').hidden=view!=0
 el('caption').innerHTML=(tour>=0?story[step]+' <span>'+Math.floor(tour)+' / 90 s</span>':captions[view])
 if(view==0)court3d()
-else if(view==3)strike()
+else if(view==1)strike()
 else closeup()
 for(let b of balls){let q=at(b);el('q'+b.i).textContent=fmt(q.b*3.6)+' km/h';el('f'+b.i).textContent=fmt(q.f)+' 转/s'+(t>=b.end.time?' · 终点':'')}
 plots.forEach(graph);const lo=tMin();el('seek').value=(t-lo)/(T-lo)*1000;el('clock').textContent=ms(t)+' ms'+(t<0?' · 来球':'');el('play').textContent=run?'暂停':'播放';el('movie').textContent=tour>=0?'退出导览':'▷ 90 秒导览'
@@ -552,8 +552,8 @@ if(view==0){
 const pan=e.button==2||e.shiftKey
 drag={x:e.clientX,y:e.clientY,yaw:cCam.yaw,pitch:cCam.pitch,tx:cCam.tx,ty:cCam.ty,tz:cCam.tz,pan}
 e.target.setPointerCapture(e.pointerId)
-}else if(view==1||view==3){
-drag={x:e.clientX,y:e.clientY,yaw:view==3?yaw3:yaw,pitch:view==3?pitch3:pitch}
+}else if(view==1||view==2){
+drag={x:e.clientX,y:e.clientY,yaw:view==1?yaw3:yaw,pitch:view==1?pitch3:pitch}
 e.target.setPointerCapture(e.pointerId)
 }}
 el('stage').onpointermove=e=>{
@@ -569,15 +569,15 @@ cCam.yaw=drag.yaw-dx*.009;cCam.pitch=max(.04,min(1.48,drag.pitch+dy*.009))
 }
 }else{
 let ny=drag.yaw+dx*.012,np=max(-1.4,min(1.4,drag.pitch+dy*.012))
-if(view==3){yaw3=ny;pitch3=np}else{yaw=ny;pitch=np}
+if(view==1){yaw3=ny;pitch3=np}else{yaw=ny;pitch=np}
 }
 draw()}
 el('stage').onlostpointercapture=()=>drag=null
 el('stage').addEventListener('wheel',e=>{
 if(view==0){e.preventDefault();cCam.dist=max(1.5,min(22,cCam.dist*(1+e.deltaY*.0012)));draw()}
-else if(view==3){e.preventDefault();camD3=max(1.8,min(5.5,camD3+e.deltaY*.003));draw()}
+else if(view==1){e.preventDefault();camD3=max(1.8,min(5.5,camD3+e.deltaY*.003));draw()}
 },{passive:false})
-el('stage').ondblclick=()=>{if(view==0)setCamPreset(0);else if(view==3){yaw3=0;pitch3=.08;camD3=3.5;draw()}}
+el('stage').ondblclick=()=>{if(view==0)setCamPreset(0);else if(view==1){yaw3=0;pitch3=.08;camD3=3.5;draw()}}
 onkeydown=e=>{if(['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;if(e.code=='Space'){e.preventDefault();toggle()}if(e.key.startsWith('Arrow'))jump(t+(e.key=='ArrowLeft'?-.005:.005))}
 let last=performance.now(),step=-1
 el('movie').onclick=()=>{if(tour>=0){jump(t);return}defaults();tour=0;step=-1}
@@ -585,7 +585,7 @@ function frame(now){
 requestAnimationFrame(frame)
 let dt=max(0,min(.1,(now-last)/1000));last=now
 if(run){
-if(tour>=0){tour+=dt;let k=min(5,Math.floor(tour/15));if(step!=k){step=k;view=[0,1,2,0,0,0][k];mode=[0,0,0,1,2,2][k];build();if(view==0)setCamPreset(k==5?2:0)}
+if(tour>=0){tour+=dt;let k=min(5,Math.floor(tour/15));if(step!=k){step=k;view=[0,2,3,0,0,0][k];mode=[0,0,0,1,2,2][k];build();if(view==0)setCamPreset(k==5?2:0)}
 let u=tour-k*15;t=k==1?min(.3,u*.022):k==0&&u<1.5?min(T,u):min(T,T*(k==0?(u-1.5)/11:u/12))
 if(tour>=90){stopTour();run=false}}
 else{t=max(tMin(),min(T,t+dt*parseFloat(el('rate').value)));if(t>=T&&(hold+=dt)>1.6){hold=0;t=tMin()}}
